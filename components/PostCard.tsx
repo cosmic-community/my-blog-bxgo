@@ -5,9 +5,10 @@ import { displayName, formatDate, getMetafieldValue, imgixUrl } from '@/lib/cosm
 interface PostCardProps {
   post: Post
   className?: string
+  variant?: 'default' | 'featured'
 }
 
-export default function PostCard({ post, className = '' }: PostCardProps) {
+export default function PostCard({ post, className = '', variant = 'default' }: PostCardProps) {
   if (!post || !post.slug) {
     return null
   }
@@ -20,7 +21,7 @@ export default function PostCard({ post, className = '' }: PostCardProps) {
 
   return (
     <article
-      className={`group flex flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm transition hover:shadow-lg ${className}`}
+      className={`group flex ${variant === 'featured' ? 'md:flex-row' : 'flex-col'} flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm transition hover:shadow-lg ${className}`}
     >
       <Link href={`/posts/${post.slug}`} className="block overflow-hidden bg-slate-100">
         {image ? (
