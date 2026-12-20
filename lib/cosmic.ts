@@ -4,10 +4,23 @@ import type { Author, Category, CosmicImage, Post } from '@/types'
 
 // Write-capable client (server-side only). Page reads use getCosmic().
 export const cosmic = createBucketClient({
-  bucketSlug: process.env.COSMIC_BUCKET_SLUG as string,
+  bucketSlug: (process.env.COSMIC_BUCKET_SLUG || process.env.NEXT_PUBLIC_COSMIC_BUCKET_SLUG) as string,
   readKey: process.env.COSMIC_READ_KEY as string,
   writeKey: process.env.COSMIC_WRITE_KEY as string,
 })
+
+// Next.js signals (DYNAMIC_SERVER_USAGE from cookies(), redirects, not-found) are thrown
+// as errors and must reach the framework, or it can't switch the route to dynamic rendering.
+function isNextInternalError(error: unknown): boolean {
+  if (typeof error !== 'object' || error === null) return false
+  const digest = (error as { digest?: unknown }).digest
+  return (
+    typeof digest === 'string' &&
+    (digest === 'DYNAMIC_SERVER_USAGE' ||
+      digest === 'BAILOUT_TO_CLIENT_SIDE_RENDERING' ||
+      digest.startsWith('NEXT_'))
+  )
+}
 
 function hasStatus(error: unknown): error is { status: number } {
   return typeof error === 'object' && error !== null && 'status' in error
@@ -87,7 +100,9 @@ async function fetchObjects<T>(query: Record<string, unknown>): Promise<T[]> {
     const response = previewToken ? await builder.status('any') : await builder
     return (response.objects ?? []) as T[]
   } catch (error) {
+    if (isNextInternalError(error)) throw error
     if (hasStatus(error) && error.status === 404) return []
+    console.error('Cosmic fetchObjects error:', error)
     throw new Error('Failed to fetch content from Cosmic')
   }
 }
@@ -99,7 +114,9 @@ async function fetchOne<T>(type: string, slug: string): Promise<T | null> {
     const response = previewToken ? await builder.status('any') : await builder
     return (response.object ?? null) as T | null
   } catch (error) {
+    if (isNextInternalError(error)) throw error
     if (hasStatus(error) && error.status === 404) return null
+    console.error('Cosmic fetchOne error:', error)
     throw new Error('Failed to fetch content from Cosmic')
   }
 }
