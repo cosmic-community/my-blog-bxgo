@@ -4,7 +4,7 @@ import type { Author, Category, CosmicImage, Post } from '@/types'
 
 // Write-capable client (server-side only). Page reads use getCosmic().
 export const cosmic = createBucketClient({
-  bucketSlug: process.env.COSMIC_BUCKET_SLUG as string,
+  bucketSlug: (process.env.COSMIC_BUCKET_SLUG || process.env.NEXT_PUBLIC_COSMIC_BUCKET_SLUG) as string,
   readKey: process.env.COSMIC_READ_KEY as string,
   writeKey: process.env.COSMIC_WRITE_KEY as string,
 })
@@ -88,6 +88,7 @@ async function fetchObjects<T>(query: Record<string, unknown>): Promise<T[]> {
     return (response.objects ?? []) as T[]
   } catch (error) {
     if (hasStatus(error) && error.status === 404) return []
+    console.error('Cosmic fetchObjects error:', error)
     throw new Error('Failed to fetch content from Cosmic')
   }
 }
@@ -100,6 +101,7 @@ async function fetchOne<T>(type: string, slug: string): Promise<T | null> {
     return (response.object ?? null) as T | null
   } catch (error) {
     if (hasStatus(error) && error.status === 404) return null
+    console.error('Cosmic fetchOne error:', error)
     throw new Error('Failed to fetch content from Cosmic')
   }
 }
