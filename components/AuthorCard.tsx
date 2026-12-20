@@ -5,9 +5,10 @@ import { displayName, getMetafieldValue, imgixUrl } from '@/lib/cosmic'
 interface AuthorCardProps {
   author: Author
   className?: string
+  showBio?: boolean
 }
 
-export default function AuthorCard({ author, className = '' }: AuthorCardProps) {
+export default function AuthorCard({ author, className = '', showBio = true }: AuthorCardProps) {
   if (!author || !author.slug) {
     return null
   }
@@ -39,7 +40,7 @@ export default function AuthorCard({ author, className = '' }: AuthorCardProps) 
             {name}
           </Link>
         </h3>
-        {bio && <p className="mt-1 text-sm text-slate-600">{bio}</p>}
+        {showBio && bio && <p className="mt-1 text-sm text-slate-600">{bio}</p>}
       </div>
     </div>
   )
